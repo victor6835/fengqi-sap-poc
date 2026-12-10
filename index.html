@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>風琦有限公司｜從 Excel 到 SAP 數位轉型起點</title>
+<meta name="description" content="ALIVE 顧問團隊 × 風琦有限公司：從 Excel 到 SAP 數位轉型起點（SAP ERP Proof of Concept 簡報）">
+<link rel="icon" href="assets/thumbs/01.webp">
+<style>
+:root{--bar:#0b1d36;--accent:#F39A22;--ui:#e8eef7;--muted:#8fa3bf}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0a0d12;color:var(--ui);font-family:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#deck{position:relative;width:min(100vw,calc(100vh * 16 / 9));aspect-ratio:16/9;background:#000;box-shadow:0 10px 40px rgba(0,0,0,.6);overflow:hidden;user-select:none}
+body.notes-open #viewport{right:min(380px,40vw)}
+body.notes-open #deck{width:min(calc(100vw - min(380px,40vw)),calc(100vh * 16 / 9))}
+.slide{position:absolute;inset:0;visibility:hidden;opacity:0}
+.slide.active{visibility:visible;opacity:1;z-index:2}
+.slide.leaving{visibility:visible;opacity:1;z-index:1}
+.slide.fade-in{animation:fadeIn var(--tdur,1000ms) ease forwards}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.slide>img.bg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:scale(0);visibility:hidden}
+.layer.zoom-in{visibility:visible;animation:zoomIn var(--adur,500ms) linear forwards}
+.layer.shown{visibility:visible;transform:none}
+@keyframes zoomIn{from{transform:scale(0)}to{transform:scale(1)}}
+.media-video{position:absolute;object-fit:fill;background:transparent;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.unmute{position:absolute;left:2%;top:3%;z-index:5;background:rgba(0,0,0,.7);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:20px;padding:.5em 1em;font-size:clamp(11px,1.2vw,15px);cursor:pointer;display:none}
+.unmute.show{display:block}
+.video-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;width:clamp(48px,7vw,96px);height:clamp(48px,7vw,96px);border-radius:50%;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .3s}
+.video-hint::after{content:"";margin-left:8%;border-style:solid;border-width:clamp(10px,1.4vw,20px) 0 clamp(10px,1.4vw,20px) clamp(16px,2.3vw,32px);border-color:transparent transparent transparent #fff}
+.video-hint.hide{opacity:0;pointer-events:none}
+/* toolbar */
+#bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:rgba(11,29,54,.88);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 8px;z-index:20;transition:opacity .35s,transform .35s}
+body.idle #bar{opacity:0;transform:translate(-50%,10px);pointer-events:none}
+#bar button{background:none;border:0;color:var(--ui);height:34px;min-width:34px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px;display:flex;align-items:center;justify-content:center;padding:0 8px}
+#bar button:hover,#bar button.on{background:rgba(255,255,255,.12)}
+#bar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#counter{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);padding:0 6px;min-width:64px;text-align:center;cursor:pointer}
+#counter b{color:#fff;font-weight:600}
+#jump{width:64px;height:28px;border-radius:6px;border:1px solid rgba(255,255,255,.3);background:#0a1426;color:#fff;text-align:center;font:inherit;font-size:13px}
+.sep{width:1px;height:20px;background:rgba(255,255,255,.15);margin:0 4px}
+#progress{position:fixed;left:0;top:0;height:3px;background:var(--accent);z-index:21;transition:width .3s}
+/* notes */
+#notes{position:fixed;top:0;right:0;bottom:0;width:min(380px,40vw);background:#111823;border-left:1px solid rgba(255,255,255,.1);z-index:15;transform:translateX(100%);transition:transform .3s;display:flex;flex-direction:column}
+body.notes-open #notes{transform:none}
+#notes header{padding:16px 18px 10px;font-size:13px;color:var(--muted);letter-spacing:.08em;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between}
+#notes .body{padding:14px 18px 90px;overflow:auto;font-size:15px;line-height:1.75;white-space:pre-wrap;color:#dfe7f2}
+#notes .empty{color:#6b7c93;font-style:italic}
+/* overview */
+#overview{position:fixed;inset:0;background:rgba(6,10,16,.96);z-index:30;overflow:auto;display:none;padding:56px 4vw 40px}
+#overview.open{display:block}
+#overview h2{position:fixed;top:0;left:0;right:0;margin:0;padding:16px 4vw;font-size:15px;font-weight:600;color:var(--muted);background:rgba(6,10,16,.96);z-index:1;display:flex;justify-content:space-between}
+#overview .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+#overview a{display:block;color:var(--muted);text-decoration:none;font-size:12px;cursor:pointer}
+#overview img{width:100%;aspect-ratio:16/9;display:block;border-radius:4px;border:2px solid transparent;background:#222}
+#overview a.cur img{border-color:var(--accent)}
+#overview a:hover img{border-color:rgba(255,255,255,.5)}
+#overview a{scroll-margin:80px}
+#overview a span{display:block;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* help */
+#help{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:none;align-items:center;justify-content:center}
+#help.open{display:flex}
+#help .card{background:#111823;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:22px 26px;min-width:300px;font-size:14px;line-height:2}
+#help kbd{display:inline-block;min-width:26px;text-align:center;padding:0 6px;border-radius:4px;background:#24324a;font-family:inherit;font-size:12px;margin-right:6px}
+#help h3{margin:0 0 8px;font-size:16px}
+#start{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);cursor:pointer}
+#start.show{display:flex}
+#start div{background:#111823;border:1px solid rgba(255,255,255,.15);padding:16px 26px;border-radius:999px;font-size:15px}
+@media (max-width:640px){#bar .opt{display:none}}
+@media print{#bar,#progress,#notes,#overview,#help,#start{display:none!important}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="viewport"><div id="deck" role="region" aria-roledescription="簡報" aria-label="風琦有限公司｜從 Excel 到 SAP 數位轉型起點"></div></div>
+
+<nav id="bar" aria-label="簡報控制">
+  <button id="bPrev" title="上一頁 (←)" aria-label="上一頁"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <div id="counter" title="點擊輸入頁碼"><b>1</b> / 49</div><input id="jump" type="number" min="1" max="49" aria-label="跳至頁碼" style="display:none">
+  <button id="bNext" title="下一頁 (→ / 空白鍵)" aria-label="下一頁"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+  <span class="sep"></span>
+  <button id="bGrid" title="總覽 (G)" aria-label="投影片總覽"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button>
+  <button id="bNotes" class="opt" title="備忘稿 (N)" aria-label="備忘稿"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></button>
+  <button id="bFull" title="全螢幕 (F)" aria-label="全螢幕"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
+  <button id="bHelp" class="opt" title="快捷鍵 (?)" aria-label="快捷鍵說明">?</button>
+</nav>
+
+<aside id="notes" aria-label="備忘稿"><header><span>備忘稿</span><span id="notesNo"></span></header><div class="body" id="notesBody"></div></aside>
+<div id="overview" aria-label="投影片總覽"><h2><span>投影片總覽 · 共 49 張</span><span>Esc 關閉</span></h2><div class="grid" id="grid"></div></div>
+<div id="help"><div class="card"><h3>快捷鍵</h3>
+<div><kbd>→</kbd><kbd>空白</kbd><kbd>點擊</kbd>下一步</div>
+<div><kbd>←</kbd><kbd>Backspace</kbd>上一頁</div>
+<div><kbd>Home</kbd><kbd>End</kbd>第一頁 / 最後一頁</div>
+<div><kbd>數字</kbd>+<kbd>Enter</kbd>跳至該頁</div>
+<div><kbd>G</kbd>總覽　<kbd>N</kbd>備忘稿　<kbd>F</kbd>全螢幕</div>
+<div><kbd>B</kbd>黑畫面　<kbd>Esc</kbd>關閉面板</div>
+</div></div>
+<div id="start"><div>▶ 點一下開始（啟用聲音）</div></div>
+
+<script>
+const DATA = {"w": 12192000, "h": 6858000, "title": "風琦有限公司｜從 Excel 到 SAP 數位轉型起點", "slides": [{"img": "assets/slides/01.webp", "thumb": "assets/thumbs/01.webp", "title": "風琦有限公司：從 Excel 到 SAP 數位轉型起點", "text": "SAP ERP PROOF OF CONCEPT\n風琦有限公司\n從 Excel 到 SAP\n數位轉型起點\n顧問團隊 ALIVE\nVictor　·　Lisa 　·　Bella　·　Betty 　·　Yao", "notes": "風琦成立於一九九六年，以十四人團隊做大圖輸出、展覽視覺、後加工到現場施工的一站式交付。今天這份概念驗證要回答的不是要不要買系統，而是一個經營問題：訂單進來到現金收回，資訊在哪裡斷掉。整份簡報的結論可以先說：從不敢接單到有把握承諾，從做完工作到完整收回現金。", "transition": null}, {"img": "assets/slides/02.webp", "thumb": "assets/thumbs/02.webp", "title": "公司簡介", "text": "01\nCHAPTER\n公司簡介\n公司簡介\n現況流程\n痛點\n解決方案\nLive Demo\n預期效益\n1", "notes": "", "transition": null}, {"img": "assets/slides/03.webp", "thumb": "assets/thumbs/03.webp", "title": "穩定案件背後 仍以 Excel 承接日常作業", "text": "COMPANY OVERVIEW\n穩定案件背後 仍以 Excel 承接日常作業\n1996 年\n創立年份\n14 人\n員工人數\n500 萬元\n資本額\n30 年\n深耕大圖輸出\n產業\n大圖輸出\n印刷\n後加工\n現場施工\n主要客群\n展覽公司\n活動企業\n長期客戶\n數位化現況\n無 ERP・僅 Excel\n報價、發包、請款全靠人工整理與經驗\n2", "notes": "風琦有限公司，卡普洛輸出中心，一九九六年創立於士林，資本額五百萬元，目前十四人。業務範圍從大圖輸出、印刷、後加工一路到現場施工，是一條龍交付；主要客群是展覽公司、活動企業與長期熟客。目前沒有導入 ERP，報價、發包與請款全靠 Excel 與人工整理，這是後面兩個痛點的共同背景。", "transition": null}, {"img": "assets/slides/04.webp", "thumb": "assets/thumbs/04.webp", "title": "流程圖", "text": "02\nCHAPTER\n流程圖\n公司簡介\n流程圖\n痛點\n解決方案\nLive Demo\n預期效益\n3", "notes": "", "transition": null}, {"img": "assets/slides/05.webp", "thumb": "assets/thumbs/05.webp", "title": "流程圖 ①｜接單到報價，卡在哪一關？", "text": "AS-IS PROCESS · FLOW ①\n亮燈 1 / 20\n流程圖 ①｜接單到報價，卡在哪一關？\n未進行\n目前\n已完成\n痛點\n客戶\n業務\n設計\n會計\n生產\nN\nY\nN\nY\n開始\n查看生產排程\n產能充足?\n結束\n查看歷史資料\n有歷史資料?\n報價流程\n提供檔案\n接收檔案\n溝通與整理檔案\n①\n4", "notes": "流程 ①｜【客戶】提出需求：需求可能從電話、LINE、檔案或現場多個入口進來。", "transition": null}, {"img": "assets/slides/06.webp", "thumb": "assets/thumbs/06.webp", "title": "流程圖 ①｜接單到報價，卡在哪一關？", "text": "AS-IS PROCESS · FLOW ①\n亮燈 2 / 20\n流程圖 ①｜接單到報價，卡在哪一關？\n未進行\n目前\n已完成\n痛點\n客戶\n業務\n設計\n會計\n生產\nN\nY\nN\nY\n開始\n查看生產排程\n產能充足?\n結束\n查看歷史資料\n有歷史資料?\n報價流程\n提供檔案\n接收檔案\n溝通與整理檔案\n①\n4", "notes": "流程 ①｜【業務】查看生產排程：能否接單目前主要靠老闆看排程憑經驗判斷——痛點的起點。", "transition": null}, {"img": "assets/slides/07.webp", "thumb": "assets/thumbs/07.webp", "title": "流程圖 ①｜接單到報價，卡在哪一關？", "text": "AS-IS PROCESS · FLOW ①\n亮燈 3 / 20\n流程圖 ①｜接單到報價，卡在哪一關？\n未進行\n目前\n已完成\n痛點\n客戶\n業務\n設計\n會計\n生產\nN\nY\nN\nY\n開始\n查看生產排程\n產能充足?\n結束\n查看歷史資料\n有歷史資料?\n報價流程\n提供檔案\n接收檔案\n溝通與整理檔案\n①\n4", "notes": "流程 ①｜【業務】判斷產能是否充足：看得到交期，不代表看得到設備與人力的真實負荷。", "transition": null}, {"img": "assets/slides/08.webp", "thumb": "assets/thumbs/08.webp", "title": "流程圖 ①｜接單到報價，卡在哪一關？", "text": "AS-IS PROCESS · FLOW ①\n亮燈 4 / 20\n流程圖 ①｜接單到報價，卡在哪一關？\n未進行\n目前\n已完成\n痛點\n客戶\n業務\n設計\n會計\n生產\nN\nY\nN\nY\n開始\n查看生產排程\n產能充足?\n結束\n查看歷史資料\n有歷史資料?\n報價流程\n提供檔案\n接收檔案\n溝通與整理檔案\n①\n4", "notes": "流程 ①｜【業務】查看歷史資料：熟客常沿用歷史價格，正式報價因此容易被略過。", "transition": null}, {"img": "assets/slides/09.webp", "thumb": "assets/thumbs/09.webp", "title": "流程圖 ①｜接單到報價，卡在哪一關？", "text": "AS-IS PROCESS · FLOW ①\n亮燈 5 / 20\n流程圖 ①｜接單到報價，卡在哪一關？\n未進行\n目前\n已完成\n痛點\n客戶\n業務\n設計\n會計\n生產\nN\nY\nN\nY\n開始\n查看生產排程\n產能充足?\n結束\n查看歷史資料\n有歷史資料?\n報價流程\n提供檔案\n接收檔案\n溝通與整理檔案\n①\n4", "notes": "流程 ①｜【業務】判斷是否有歷史資料：沒有歷史資料要先走報價流程；有的話就直接提供檔案。", "transition": null}, {"img": "assets/slides/10.webp", "thumb": "assets/thumbs/10.webp", "title": "流程圖 ①｜接單到報價，卡在哪一關？", "text": "AS-IS PROCESS · FLOW ①\n亮燈 6 / 20\n流程圖 ①｜接單到報價，卡在哪一關？\n未進行\n目前\n已完成\n痛點\n客戶\n業務\n設計\n會計\n生產\nN\nY\nN\nY\n開始\n查看生產排程\n產能充足?\n結束\n查看歷史資料\n有歷史資料?\n報價流程\n提供檔案\n接收檔案\n溝通與整理檔案\n①\n4", "notes": "流程 ①｜【業務】提供檔案（Y）：有歷史資料可沿用既有條件，直接把檔案交給設計。", "transition": null}, {"img": "assets/slides/11.webp", "thumb": "assets/thumbs/11.webp", "title": "流程圖 ①｜接單到報價，卡在哪一關？", "text": "AS-IS PROCESS · FLOW ①\n亮燈 7 / 20\n流程圖 ①｜接單到報價，卡在哪一關？\n未進行\n目前\n已完成\n痛點\n客戶\n業務\n設計\n會計\n生產\nN\nY\nN\nY\n開始\n查看生產排程\n產能充足?\n結束\n查看歷史資料\n有歷史資料?\n報價流程\n提供檔案\n接收檔案\n溝通與整理檔案\n①\n4", "notes": "流程 ①｜【設計】接收檔案：檔案版本與可印性確認，是生產錯誤的第一道防線。", "transition": null}, {"img": "assets/slides/12.webp", "thumb": "assets/thumbs/12.webp", "title": "流程圖 ①｜接單到報價，卡在哪一關？", "text": "AS-IS PROCESS · FLOW ①\n亮燈 8 / 20\n流程圖 ①｜接單到報價，卡在哪一關？\n未進行\n目前\n已完成\n痛點\n客戶\n業務\n設計\n會計\n生產\nN\nY\nN\nY\n開始\n查看生產排程\n產能充足?\n結束\n查看歷史資料\n有歷史資料?\n報價流程\n提供檔案\n接收檔案\n溝通與整理檔案\n①\n4", "notes": "流程 ①｜【設計】溝通與整理檔案：確認後整理檔案，準備轉成發包單。", "transition": null}, {"img": "assets/slides/13.webp", "thumb": "assets/thumbs/13.webp", "title": "流程圖 ①｜接單到報價，卡在哪一關？", "text": "AS-IS PROCESS · FLOW ①\n亮燈 9 / 20\n流程圖 ①｜接單到報價，卡在哪一關？\n未進行\n目前\n已完成\n痛點\n客戶\n業務\n設計\n會計\n生產\nN\nY\nN\nY\n開始\n查看生產排程\n產能充足?\n結束\n查看歷史資料\n有歷史資料?\n報價流程\n提供檔案\n接收檔案\n溝通與整理檔案\n①\n4", "notes": "流程 ①｜【—】接續流程 ②：檔案整理完成，進入發包與生產。", "transition": null}, {"img": "assets/slides/14.webp", "thumb": "assets/thumbs/14.webp", "title": "流程圖 ②｜做完了，錢什麼時候進來？", "text": "AS-IS PROCESS · FLOW ②\n亮燈 10 / 20\n流程圖 ②｜做完了，錢什麼時候進來？\n未進行\n目前\n已完成\n痛點\n客戶\n業務\n設計\n會計\n生產\nN\nY\n①\n建立發包單\n通知生產\n生產流程\n驗收\n①\n通知請款\n產生請款單\n開立發票\n付款\n收款\n結案\n5", "notes": "流程 ②｜【—】承接流程 ①：承接單與檔案整理結果，進入發包。", "transition": null}, {"img": "assets/slides/15.webp", "thumb": "assets/thumbs/15.webp", "title": "流程圖 ②｜做完了，錢什麼時候進來？", "text": "AS-IS PROCESS · FLOW ②\n亮燈 11 / 20\n流程圖 ②｜做完了，錢什麼時候進來？\n未進行\n目前\n已完成\n痛點\n客戶\n業務\n設計\n會計\n生產\nN\nY\n①\n建立發包單\n通知生產\n生產流程\n驗收\n①\n通知請款\n產生請款單\n開立發票\n付款\n收款\n結案\n整面牆的發包單，就是現場的生產排程\n發包單印出來貼在牆上，生產時照著單做\n一個大案，牆上同時可能有上百張發包單\n等同於訂單、生產單、請款依據\n發包單上沒有任何金額\n紙本是跨部門交接的唯一單據\n牆上看得到「要做什麼」，看不到「值多少錢」\n5", "notes": "流程 ②｜【設計】建立發包單：發包單是未來收入的第一筆證據，但單上沒有金額欄位。", "transition": null}, {"img": "assets/slides/16.webp", "thumb": "assets/thumbs/16.webp", "title": "流程圖 ②｜做完了，錢什麼時候進來？", "text": "AS-IS PROCESS · FLOW ②\n亮燈 12 / 20\n流程圖 ②｜做完了，錢什麼時候進來？\n未進行\n目前\n已完成\n痛點\n客戶\n業務\n設計\n會計\n生產\nN\nY\n①\n建立發包單\n通知生產\n生產流程\n驗收\n①\n通知請款\n產生請款單\n開立發票\n付款\n收款\n結案\n5", "notes": "流程 ②｜【設計】通知生產：發包單下到現場，通知生產單位開工。", "transition": null}, {"img": "assets/slides/17.webp", "thumb": "assets/thumbs/17.webp", "title": "流程圖 ②｜做完了，錢什麼時候進來？", "text": "AS-IS PROCESS · FLOW ②\n亮燈 13 / 20\n流程圖 ②｜做完了，錢什麼時候進來？\n未進行\n目前\n已完成\n痛點\n客戶\n業務\n設計\n會計\n生產\nN\nY\n①\n建立發包單\n通知生產\n生產流程\n驗收\n①\n通知請款\n產生請款單\n開立發票\n付款\n收款\n結案\n01  印製輸出\n捲料・UV 直噴・雷切\n02  後加工\n冷裱・裁切・貼合\n03  安裝與施工\n配送、安裝與驗收\n5", "notes": "流程 ②｜【生產】生產流程：印製、後加工與品檢在生產流程中完成。", "transition": null}, {"img": "assets/slides/18.webp", "thumb": "assets/thumbs/18.webp", "title": "流程圖 ②｜做完了，錢什麼時候進來？", "text": "AS-IS PROCESS · FLOW ②\n亮燈 14 / 20\n流程圖 ②｜做完了，錢什麼時候進來？\n未進行\n目前\n已完成\n痛點\n客戶\n業務\n設計\n會計\n生產\nN\nY\n①\n建立發包單\n通知生產\n生產流程\n驗收\n①\n通知請款\n產生請款單\n開立發票\n付款\n收款\n結案\n5", "notes": "流程 ②｜【客戶】客戶驗收：驗收不只代表交付完成，也應成為請款流程的觸發點。", "transition": null}, {"img": "assets/slides/19.webp", "thumb": "assets/thumbs/19.webp", "title": "流程圖 ②｜做完了，錢什麼時候進來？", "text": "AS-IS PROCESS · FLOW ②\n亮燈 15 / 20\n流程圖 ②｜做完了，錢什麼時候進來？\n未進行\n目前\n已完成\n痛點\n客戶\n業務\n設計\n會計\n生產\nN\nY\n①\n建立發包單\n通知生產\n生產流程\n驗收\n①\n通知請款\n產生請款單\n開立發票\n付款\n收款\n結案\n5", "notes": "流程 ②｜【業務】通知請款：驗收通過後通知請款，開始進入收款流程。", "transition": null}, {"img": "assets/slides/20.webp", "thumb": "assets/thumbs/20.webp", "title": "流程圖 ②｜做完了，錢什麼時候進來？", "text": "AS-IS PROCESS · FLOW ②\n亮燈 16 / 20\n流程圖 ②｜做完了，錢什麼時候進來？\n未進行\n目前\n已完成\n痛點\n客戶\n業務\n設計\n會計\n生產\nN\nY\n①\n建立發包單\n通知生產\n生產流程\n驗收\n①\n通知請款\n產生請款單\n開立發票\n付款\n收款\n結案\n5", "notes": "流程 ②｜【會計】產生請款單：完工與交付資料應即時形成可請款金額，避免月底漏請。", "transition": null}, {"img": "assets/slides/21.webp", "thumb": "assets/thumbs/21.webp", "title": "流程圖 ②｜做完了，錢什麼時候進來？", "text": "AS-IS PROCESS · FLOW ②\n亮燈 17 / 20\n流程圖 ②｜做完了，錢什麼時候進來？\n未進行\n目前\n已完成\n痛點\n客戶\n業務\n設計\n會計\n生產\nN\nY\n①\n建立發包單\n通知生產\n生產流程\n驗收\n①\n通知請款\n產生請款單\n開立發票\n付款\n收款\n結案\n5", "notes": "流程 ②｜【會計】開立發票：依請款單開立發票。", "transition": null}, {"img": "assets/slides/22.webp", "thumb": "assets/thumbs/22.webp", "title": "流程圖 ②｜做完了，錢什麼時候進來？", "text": "AS-IS PROCESS · FLOW ②\n亮燈 18 / 20\n流程圖 ②｜做完了，錢什麼時候進來？\n未進行\n目前\n已完成\n痛點\n客戶\n業務\n設計\n會計\n生產\nN\nY\n①\n建立發包單\n通知生產\n生產流程\n驗收\n①\n通知請款\n產生請款單\n開立發票\n付款\n收款\n結案\n5", "notes": "流程 ②｜【客戶】付款：客戶依約付款，多為月結。", "transition": null}, {"img": "assets/slides/23.webp", "thumb": "assets/thumbs/23.webp", "title": "流程圖 ②｜做完了，錢什麼時候進來？", "text": "AS-IS PROCESS · FLOW ②\n亮燈 19 / 20\n流程圖 ②｜做完了，錢什麼時候進來？\n未進行\n目前\n已完成\n痛點\n客戶\n業務\n設計\n會計\n生產\nN\nY\n①\n建立發包單\n通知生產\n生產流程\n驗收\n①\n通知請款\n產生請款單\n開立發票\n付款\n收款\n結案\n5", "notes": "流程 ②｜【會計】收款：追蹤應收帳款是否準時收回。", "transition": null}, {"img": "assets/slides/24.webp", "thumb": "assets/thumbs/24.webp", "title": "流程圖 ②｜做完了，錢什麼時候進來？", "text": "AS-IS PROCESS · FLOW ②\n亮燈 20 / 20\n流程圖 ②｜做完了，錢什麼時候進來？\n未進行\n目前\n已完成\n痛點\n客戶\n業務\n設計\n會計\n生產\nN\nY\n①\n建立發包單\n通知生產\n生產流程\n驗收\n①\n通知請款\n產生請款單\n開立發票\n付款\n收款\n結案\n5", "notes": "流程 ②｜【會計】結案：回顧案件損益，回饋下一張訂單的報價與排程。", "transition": null}, {"img": "assets/slides/25.webp", "thumb": "assets/thumbs/25.webp", "title": "痛點", "text": "03\nCHAPTER\n痛點\n公司簡介\n流程圖\n痛點\n解決方案\nLive Demo\n預期效益\n6", "notes": "", "transition": null}, {"img": "assets/slides/26.webp", "thumb": "assets/thumbs/26.webp", "title": "沒有產能資料 每一次接單都是賭注", "text": "PAIN POINT 01 · CAPACITY\n沒有產能資料 每一次接單都是賭注\n客戶\n業務\n設計\n會計\n生產\n開始\n查看生產排程\n產能充足?\n結束\n查看歷史資料\n有歷史資料?\n報價流程\n提供檔案\n接收檔案\n溝通與整理檔案\n①\n生產計畫與產能排程\n缺乏系統化整合\n能否接單，靠老闆看排程憑經驗判斷\n無法看見設備與人力的即時負荷\n產能沒有被拆成工序與標準工時\n高估 → 做不完、延誤、加班趕工\n低估 → 不敢接、營收機會流失\n7\n1", "notes": "第一個斷點是訂單到產能。接單決策集中在老闆一人，產能沒有被拆解成工序、工時與設備負荷，所以看起來滿不代表真的滿。", "transition": null}, {"img": "assets/slides/27.webp", "thumb": "assets/thumbs/27.webp", "title": "案子已完工 請款才從零開始", "text": "PAIN POINT 02 · ORDER-TO-INVOICE\n案子已完工 請款才從零開始\n客戶\n業務\n設計\n會計\n生產\n①\n建立發包單\n通知生產\n生產流程\n驗收\n①\n通知請款\n產生請款單\n開立發票\n付款\n收款\n結案\n2\n完工無法即時銜接請款單\n老客戶多為月結，慣例不出報價單\n內部未建立銷售訂單，價格無載體\n完工後由會計回溯發包單重算金額\n請款單製作 3–5 個月，影響現金流\n8", "notes": "第二個斷點在訂單到請款之間。根因不是會計作業慢，而是接單當下沒有建立一張有價的內部訂單——老客戶多為月結、慣例不出報價單，公司內部也就沒有承載價格與數量的載體。等到完工，會計只能回溯發包單逐張重算金額，請款前置期因此拉長到三到五個月，同一份資料被重複處理兩次。這裡要界定清楚：問題是請款前置期過長，不是收款能力不足；收款逾期屬於另一個管理層次。", "transition": null}, {"img": "assets/slides/28.webp", "thumb": "assets/thumbs/28.webp", "title": "解決方案", "text": "04\nCHAPTER\n解決方案\n公司簡介\n流程圖\n痛點\n解決方案\nLive Demo\n預期效益\n9", "notes": "", "transition": null}, {"img": "assets/slides/29.webp", "thumb": "assets/thumbs/29.webp", "title": "接不接得下這張單，系統直接算給你看", "text": "SOLUTION 1 · 生產排程\n接不接得下這張單，系統直接算給你看\nMD02\n執行 MRP\n依訂單需求\n展開 BOM\n算出要生產什麼、缺什麼料\nCO40\n轉生產工單並釋出\n計劃訂單\n一鍵轉工單\n自動綁回銷售訂單\nCM01\n產能負荷檢視\n工單釋出即\n累積負荷\n看得見瓶頸與可承接量\nCO11N → MIGO\n確認、入庫、出貨\n工時回寫成本\n成品進訂單   專屬庫存\nVA01\n建立銷售訂單\n建 VA01 時  金額自動帶入\n從價格條件到這張負荷表，全部由系統推導 —— 中間沒有人打過一次料號或工時\n10", "notes": "痛點一的解法是把訂單一路推到工序排程。這裡沒有報價單這一段：VK11 先把客戶專屬價格建進系統，之後建 VA01 銷售訂單時，金額直接帶出來；MD50 依銷售訂單展開 BOM，算出要生產什麼、缺什麼料；CO40 把計劃訂單一鍵轉成工單並釋出，自動綁回銷售訂單；CO03 看到三道工序、各自機台與起訖時間，前一道結束就是下一道開始；最後 CO11N 確認工時、MIGO 入庫、VL02N 出貨。整條路徑中間，沒有人打過一次料號或工時。", "transition": null}, {"img": "assets/slides/30.webp", "thumb": "assets/thumbs/30.webp", "title": "金額在建單那一刻就成立，完工不必重算", "text": "SOLUTION 2 · 請款開發票\n金額在建單那一刻就成立，完工不必重算\n建立發包單\n同步\n發送\n依發包單開工、回報工序與工時\n訂單直接帶入客戶專屬價格\n完工即可請款\n金額在開工當下就存在，不必等月底人工彙整。\n結果\n請款單3–5 個月 →建單當下成立\n金額在建訂單\n當下就成立\n完工後不必回頭計算\nVL01N → VL02N\n發貨過帳 (PGI)\n建立交貨單後過帳成品離庫、成本同步入帳\nVF01\n參照出貨單\n開發票\n參照出貨單開票\n數量金額不必重打\n11\nVK11 → VA01\n建立銷售訂單\nVK11客戶專屬價格\nVA01金額自動帶入", "notes": "痛點二的解法接在出貨那一刻。VL02N 發貨過帳，成品正式離庫、庫存與成本同步異動；VF01 直接參照交貨單開票，數量與金額不必再輸入一次；VF03 看得到開票同時自動產生的會計傳票。關鍵在最右邊那一欄：因為金額在建 SO 的當下就已經成立，會計完工後不必回頭重算，請款前置時間從三到五個月縮到七天以內。", "transition": null}, {"img": "assets/slides/31.webp", "thumb": "assets/thumbs/31.webp", "title": "這張訂單，沒有人碰過 SAP", "text": "SOLUTION 3 · 全自動建單\n這張訂單，沒有人碰過 SAP\n建立 SAP 銷售訂單\n客戶編號\n1000683    安棋有限公司\n要求交期\n2026-08-21\n訂單項目\nFG-BACKDROP\n1\n✓\n完整鏈路到開票\n試算金額\n送出建單\n全自動建單\nSAP 端\n無需人工建單\n✓\n自動建立銷售訂單\n✓\n自動帶入歷史價格\n✓\n憑證自動延伸至開發票\nSAP GUI Scripting\nSAP 官方自動化介面，程式代替人工\n12", "notes": "", "transition": null}, {"img": "assets/slides/32.webp", "thumb": "assets/thumbs/32.webp", "title": "聽說AI Agent可以結合SAP?", "text": "AI AGENT · 這不是聊天機器人\n聽說AI Agent可以結合SAP?\n同樣問一句：「安棋上次背板賣多少？」\n✕\n一般 AI　·　聊天機器人\n「背板價格通常看材質與尺寸，市場行情\n大約每平方公尺數百到一千多元……」\n聽起來很合理 - 但它沒看過你的任何一張單\n✓\nAI Agent　·　本案採用\n安棋有限公司 × 展場主視覺背板：成交 36 筆\n單價區間、最近一次成交、資料同步時間→一次列清楚\n每一個數字，都指得出是哪一張單\nVS\n1\n接單前\n「這個月產能還接得下嗎？」\n各工作中心的每日負荷與瓶頸\n2\n報價前\n「安棋上次背板賣多少？」\n該客戶該料號的歷史成交與價格\n3\n收款前\n「這個月還有多少未收？」\n應收明細、已收貨未開票相關資訊\n不是多一個聊天機器人 —— 是讓 ERP 裡的答案，用問的就拿得到\n13", "notes": "在講架構之前，先花一分鐘說清楚一件事：這個東西不是聊天機器人。\n各位平常用的 AI，像手機上的那些，它的知識全部來自訓練資料。你問它「安棋上次背板賣多少」，它其實看不到風琦的任何一張單，所以它只能用市場行情去推一個聽起來合理的數字。問題就在這裡——它講得很有把握，你也分不出來那是查的還是編的。\nAI Agent 差在哪？差在它手上有工具。它不只會講話，它會去查。同樣這個問題，它會挑出「查成交價」這支工具，實際到系統裡撈出安棋這家客戶、展場主視覺背板這個料號的所有成交紀錄——三十六筆，單價區間、最近一次成交是哪一張單、資料同步到什麼時候，一次列清楚。每一個數字都指得出是哪一張單，這是最關鍵的差別。\n那 AI 加上 ERP，實際上可以拿來做什麼？下面三個場景，正好對應前面講過的兩個痛點。\n接單前，老闆問「這個月產能還接得下嗎」，系統把各工作中心的每日負荷跟瓶頸算給他看——這就是痛點一，接單不必再憑印象。\n報價前，問「安棋上次背板賣多少」，歷史成交與價格帶直接出來，不用翻 Excel。\n收款前，問「這個月還有多少沒收」，應收明細、已收貨未開票、淨部位一次看到——這是痛點二。\n所以結論就是最下面那一行：這不是多一個聊天機器人，而是讓 ERP 裡的答案，用問的就拿得到。決策者不必進 SAP、不必記 T-code，也不必等人整理報表。\n【追問預備】\nQ：它會不會亂講？\nA：兩道防線。第一，它不能自由存取資料庫，只能呼叫 19 支定義好的工具，答案的排版也是工具產生的，模型只負責原樣輸出。第二，一次真的查過資料的問答，一定會有兩次模型呼叫；只有一次的那一輪，代表它沒去查，這個從日誌逐輪判定得出來，不必靠讀答案猜。\nQ：那它會不會改到我的資料？\nA：不會。19 支工具全部唯讀，而且唯讀是由三層保證的，下一頁會講。\nQ：老闆要學新系統嗎？\nA：不用。入口就是他本來在用的 Telegram，打字問就好。", "transition": null}, {"img": "assets/slides/33.webp", "thumb": "assets/thumbs/33.webp", "title": "AI Agent 的答案背後 是即時 SAP", "text": "AI AGENT · 系統架構\nAI Agent的答案背後 是即時SAP\n1\n對話層\nTelegram · Hermes Agent\n理解問句、選出工具，送回答案\n2\n工具層\nMCP Server\n19 支具名工具，全部唯讀\n3\n資料層\nSD · PP · MM · FI\n銷售、生產、庫存、財務的營運資料\n介面 ① MCP 協定（HTTP）\n介面 ② 唯讀連線（read-only）\n設計主張\n不直接SQL查詢，而是靠 Tool唯獨查詢\n若開放 SQL，模型會寫出語法正確卻查不到資料的查詢，而且不會報錯。\n✓ 安全\n✓ 即時\n✓ 可稽核\n來源\nSQLite雲端資料庫\n唯一資料來源，HTTPS 憑證認證\nSAP 標準 OData　·　資料由此向上供應\n14", "notes": "這一頁是剛才那件事背後的系統架構。左邊由上而下三層，每一層都可以單獨替換。\n最上面是對話層，Telegram 加上 Hermes Agent。Telegram 是老闆本來就在用的聊天介面，等於零學習成本；Hermes 負責理解問句、選出該用哪一支工具，再把答案送回聊天室。Hermes Agent 是 Nous Research 釋出的開源框架，MIT 授權，單一 gateway 進程就能整合多種通訊通道，底層模型可以替換。\n中間是工具層，也就是 MCP Server，19 支具名工具全部唯讀。這一層是整套設計最重要的選擇，右邊那張卡就是在講它。\n最下面是資料層，SD 銷售、PP 生產、MM 庫存、FI 財務四大模組的營運資料，全部來自 SAP，經標準 OData 服務取得，走 HTTPS 加上用戶端憑證。\n請特別注意兩件事。第一，層與層之間只有兩個介面——上面是 MCP 協定，下面是唯讀連線，沒有第三條路徑，所以每一條資料流都指得出來。第二，最下面那個箭頭是往上的：資料由 SAP 向上供應，查詢由上往下發出，讀跟寫在架構上就是分開的。\n右邊的設計主張：不給 SQL，只給 19 支具名工具。\n【追問預備】\nQ：為什麼不直接讓 AI 下 SQL？\nA：ERP 資料有大量從欄位名稱看不出來的語義。舉三個本系統實際遇到的：工單號碼在某些表帶前置零、某些表不帶，直接 JOIN 一筆都不中；處理狀態的空字串代表「這個維度對這張單不適用」，不是「未處理」；已交付的工單其計畫完工日仍可能晚於交期，判斷延遲要看狀態不能看日期。這些規則寫在程式這一側，每一支工具都會經過。若改成開放 SQL，模型會寫出語法完全正確、結果卻是空的查詢——而且它不會知道，也不會報錯。\nQ：唯讀怎麼保證？\nA：三層。程式層開的是唯讀連線；容器層資料是以唯讀模式掛載進去的，程式碼寫錯也寫不進去；協定層每一支工具都標記唯讀。中間那一層是關鍵——前後兩層都可能被一次程式修改繞過，掛載選項不行，那是容器啟動時就決定的。\nQ：資料是不是每一秒都跟 SAP 一樣？\nA：資料以增量方式從 SAP OData 供應上來，每一則回覆的末尾都會分別標明每一個資料來源各自的同步時間，不折疊成單一數字。刻意這樣設計有三個理由：OData 查詢動輒數秒，而對話介面的可用延遲上限大約兩秒；工具這一側完全不持有 SAP 憑證，就算被打穿也連不到 ERP；像「已完工但還沒出貨」這種跨 SD 與 PP 的問題，在這一層一個 JOIN 就算得出來。\nQ：安全邊界在哪裡？\nA：MCP 服務只在內部網路可達，主機與公網都連不到，也沒有對外開任何埠。SAP 連線由同步端單向發起，SAP 那一側不需要為本系統開任何入站規則。\nQ：一次問答實際上走了幾步？\nA：十步。使用者送出、Hermes 組脈絡並附上 19 支工具的說明、呼叫模型、模型回傳要用哪支工具、Hermes 透過 MCP 發出請求、工具查資料並排版、回傳結果、Hermes 把結果放回脈絡再問一次模型、模型原樣輸出、送回 Telegram。中間那兩次模型呼叫，就是稽核的判準。", "transition": null}, {"img": "assets/slides/34.webp", "thumb": "assets/thumbs/34.webp", "title": "Live Demo", "text": "05\nCHAPTER\nLive Demo\n公司簡介\n流程圖\n痛點\n解決方案\nLive Demo\n預期效益\n15", "notes": "", "transition": null}, {"img": "assets/slides/35.webp", "thumb": "assets/thumbs/35.webp", "title": "請試想一個情境", "text": "請試想一個情境", "notes": "", "transition": null}, {"img": "assets/slides/36.webp", "thumb": "assets/thumbs/36.webp", "title": "星期日下午 · 老闆難得沒在工地", "text": "SCENE 01\n星期日下午 · 老闆難得沒在工地\n來電中…\n展覽公司\n行動電話\n✕\n✓\n而這通電話，只有一個人能回答\n16", "notes": "", "transition": {"type": "fade", "dur": 1000}, "autoStart": true, "audio": {"src": "assets/media/media1.mp3", "vol": 0.653}, "layers": [{"src": "assets/layers/s36-2267.webp", "cx": 9525000.0, "cy": 3454400.0, "dur": 500}, {"src": "assets/layers/s36-3.webp", "cx": 3594100.0, "cy": 5829300.0, "dur": 500}]}, {"img": "assets/slides/37.webp", "thumb": "assets/thumbs/37.webp", "title": "客戶來電", "text": "客戶來電\n欸莊哥，下個月有個展覽啦，跟上次那個差不多，你可不可以接啊？\n17", "notes": "", "transition": {"type": "fade", "dur": 1000}, "autoStart": true, "audio": {"src": "assets/media/media2.mp3", "vol": 1.0}}, {"img": "assets/slides/38.webp", "thumb": "assets/thumbs/38.webp", "title": "Live Demo：Telegram × AI Agent 操作錄影", "text": "18", "notes": "", "transition": null, "video": {"src": "assets/media/media3.mp4", "parts": ["assets/media/media3.part1.bin", "assets/media/media3.part2.bin", "assets/media/media3.part3.bin", "assets/media/media3.part4.bin"], "x": 258763, "y": 0, "cx": 11672887, "cy": 6858000, "vol": 0.8, "clickToPlay": true}}, {"img": "assets/slides/39.webp", "thumb": "assets/thumbs/39.webp", "title": "營運儀表板", "text": "18", "notes": "", "transition": null}, {"img": "assets/slides/40.webp", "thumb": "assets/thumbs/40.webp", "title": "預期效益", "text": "06\nCHAPTER\n預期效益\n公司簡介\n流程圖\n痛點\n解決方案\nLive Demo\n預期效益\n19", "notes": "", "transition": null}, {"img": "assets/slides/41.webp", "thumb": "assets/thumbs/41.webp", "title": "接單更有把握 請款不再重算", "text": "EXPECTED BENEFITS · 效益總覽\n接單更有把握 請款不再重算\nMODULE 01 ｜ SD + PP\n產能可視化\nMODULE 02 ｜ SD + FI\n縮短請款時間\n1\n能不能接單，AI Agent上看得到答案\n2\n提升設備產能利用率\n3\n在建單當下就成立請款依據\n4\n請款從三到五個月縮至當下\n「做不做得完」和「多久收得到帳單」　—　老闆的經驗仍在，但不再只存在腦中\n20", "notes": "在進入質化與量化之前，先用一頁講清楚：兩個模組組合，解決四個老問題。SD + PP 讓產能可承諾，SD + FI 讓請款不再等月底。接單看得到答案、產能算得出來、請款依據開工就成立、完工到請款從三到五個月縮到七天內。老闆的經驗仍然重要，只是不再只存在腦中。", "transition": null}, {"img": "assets/slides/42.webp", "thumb": "assets/thumbs/42.webp", "title": "ALIVE 團隊", "text": "ALIVE 團隊\nLisa\n張庭嘉\nMM  物料管理\nYao\n鄭德曜\nFI  財務會計\n21\nBetty\n王珮芸\nSD  銷售配銷\n陳彤宜\nCO成本控制\nBella\nPM\nVictor\n莊程富\nPP  生產規劃", "notes": "顧問團隊 ALIVE 由五位成員組成，各自負責一個 SAP 模組：Betty 負責 SD 銷售配銷、Yao 負責 FI 財務會計、Victor 負責 PP 生產規劃、Lisa 負責 MM 物料管理、Bella 負責 CO 成本控制。兩大痛點的解法正是由這五個模組交叉支撐。", "transition": null}, {"img": "assets/slides/43.webp", "thumb": "assets/thumbs/43.webp", "title": "謝謝聆聽", "text": "THANK YOU\n謝謝聆聽\n從 Excel 出發 讓流程在 SAP 延續\n顧問團隊 ALIVE ✕ 風琦有限公司", "notes": "簡報到這裡結束，謝謝各位的時間。顧問團隊 ALIVE 與風琦有限公司，我們的目標是讓每一張印出的圖，都能回到帳上。", "transition": null}, {"img": "assets/slides/44.webp", "thumb": "assets/thumbs/44.webp", "title": "Q&A Q1", "text": "Q & A ｜ 常見問答\nQ1\nAI Agent 查 SAP 資料，會不會有資安問題？\nA\nAI 只能「問」，不能「動」——唯讀查詢、權限控管、不碰核心資料。\n透過授權 API／OData 串接，僅開放唯讀查詢權限\nAI 不修改 SAP 資料，只回傳使用者被授權看到的結果\n模型可依需求選擇地端部署，或採不留存、不訓練條款的企業級雲端服務\nALIVE ✕ 風琦有限公司　｜　顧問團隊\nQ01 ／ 06", "notes": "", "transition": null}, {"img": "assets/slides/45.webp", "thumb": "assets/thumbs/45.webp", "title": "Q&A Q2", "text": "Q & A ｜ 常見問答\nQ2\n如果 AI 回答錯了怎麼辦？\nA\n數字不是 AI 生的，是 SAP 給的。\nAI 的角色是把自然語言問題轉成受控查詢，不負責產生財務數字\n真正的資料來源始終是 SAP／ERP，查詢來源與交易資料都可回溯\n資料源頭單一、查詢可稽核，幻覺風險被壓到最低\nALIVE ✕ 風琦有限公司　｜　顧問團隊\nQ02 ／ 06", "notes": "", "transition": null}, {"img": "assets/slides/46.webp", "thumb": "assets/thumbs/46.webp", "title": "Q&A Q3", "text": "Q & A ｜ 常見問答\nQ3\n老客戶不需要報價單，為什麼還要建立銷售訂單？\nA\n報價單可以不給客戶，但銷售訂單一定要留在公司內部。\n銷售訂單讓價格、數量、交期在接單當下就有資料依據\n後續請款與開立發票直接沿用銷售訂單，不必完工後回頭翻上百張發包單重算\n省下的是會計三到五個月的重工時間，不是多一道手續\nALIVE ✕ 風琦有限公司　｜　顧問團隊\nQ03 ／ 06", "notes": "", "transition": null}, {"img": "assets/slides/47.webp", "thumb": "assets/thumbs/47.webp", "title": "Q&A Q4", "text": "Q & A ｜ 常見問答\nQ4\n為什麼要用 Telegram？不能直接看 Dashboard 嗎？\nA\n兩個工具解決兩種情境——Dashboard 看全貌，Telegram 要答案。\nDashboard 適合坐下來看完整狀況、深入分析細節\nTelegram 適合老闆外出時，快速取得單一答案\n不用進 SAP、不用敲 T-code，一句話就拿到被授權的關鍵資訊\nALIVE ✕ 風琦有限公司　｜　顧問團隊\nQ04 ／ 06", "notes": "", "transition": null}, {"img": "assets/slides/48.webp", "thumb": "assets/thumbs/48.webp", "title": "Q&A Q5", "text": "Q & A ｜ 常見問答\nQ5\n你們是直接接 SAP 嗎？這樣合規嗎？\nA\nPOC 驗證可行性；正式導入一定走 SAP 授權的正規介面。\nPOC 階段目的是展示整合可行性\n正式導入依 SAP 授權與企業 IT 規範，透過合法 API、OData 或中介資料層串接\n不會任意直接存取或修改核心資料庫\nALIVE ✕ 風琦有限公司　｜　顧問團隊\nQ05 ／ 06", "notes": "", "transition": null}, {"img": "assets/slides/49.webp", "thumb": "assets/thumbs/49.webp", "title": "Q&A Q6", "text": "Q & A ｜ 常見問答\nQ6\n你們用 AI 接 SAP，SAP 同意嗎？會產生很多費用吧？\nA\n我們走的是 SAP 官方開放的 OData 介面\nOData／API 是 SAP 官方提供的標準整合介面，不是繞過系統的私接\n正式導入依 SAP 授權模式（如 Digital Access）合規取得存取權\n授權成本納入效益評估：用省下的三到五個月人時對比費用，看見淨效益\nALIVE ✕ 風琦有限公司　｜　顧問團隊\nQ06 ／ 06", "notes": "", "transition": null}]};
+(function(){
+const N = DATA.slides.length;
+const deck = document.getElementById('deck');
+const els = [];
+let cur = -1, step = 0, audioOk = false, numBuf = '', numTimer = null, black = false;
+
+function pct(v, base){ return (v / base * 100).toFixed(4) + '%'; }
+const W = DATA.w, H = DATA.h;
+
+// ---- build slides ----
+DATA.slides.forEach((s, i) => {
+  const sec = document.createElement('section');
+  sec.className = 'slide';
+  sec.setAttribute('aria-label', '第 ' + (i+1) + ' 張' + (s.title ? '：' + s.title : ''));
+  const img = document.createElement('img');
+  img.className = 'bg'; img.alt = s.title || ('投影片 ' + (i+1)); img.decoding = 'async';
+  img.dataset.src = s.img; sec.appendChild(img);
+  (s.layers || []).forEach(L => {
+    const li = document.createElement('img');
+    li.className = 'layer'; li.alt = ''; li.dataset.src = L.src;
+    li.style.transformOrigin = pct(L.cx, W) + ' ' + pct(L.cy, H);
+    li.style.setProperty('--adur', L.dur + 'ms');
+    sec.appendChild(li);
+  });
+  if (s.video) {
+    const v = document.createElement('video');
+    v.className = 'media-video'; v.preload = 'metadata'; v.playsInline = true;
+    v.dataset.src = s.video.src; v.poster = '';
+    Object.assign(v.style, {left:pct(s.video.x,W), top:pct(s.video.y,H), width:pct(s.video.cx,W), height:pct(s.video.cy,H)});
+    v.volume = s.video.vol;
+    v.addEventListener('click', e => { e.stopPropagation(); v.paused ? playVideo(i) : v.pause(); });
+    // keep the slide's own poster frame visible until the video actually plays (as in PowerPoint)
+    v.style.opacity = '0';
+    v.addEventListener('playing', () => { v.style.opacity = '1'; });
+    v.addEventListener('play', () => hint.classList.add('hide'));
+    v.addEventListener('pause', () => { if (!v.ended) v.controls = true; });
+    sec.appendChild(v);
+    const hint = document.createElement('div'); hint.className = 'video-hint';
+    hint.style.left = pct(s.video.x + s.video.cx/2, W); hint.style.top = pct(s.video.y + s.video.cy/2, H);
+    hint.addEventListener('click', e => { e.stopPropagation(); playVideo(i); });
+    sec.appendChild(hint);
+  }
+  if (s.audio) {
+    const a = new Audio(); a.preload = 'none'; a.dataset.src = s.audio.src; a.volume = s.audio.vol;
+    sec._audio = a;
+    const u = document.createElement('button'); u.className = 'unmute'; u.textContent = '🔊 播放音效';
+    u.addEventListener('click', e => { e.stopPropagation(); audioOk = true; u.classList.remove('show'); a.currentTime = 0; a.play().catch(()=>{}); });
+    sec.appendChild(u); sec._unmute = u;
+  }
+  const sr = document.createElement('div'); sr.className = 'sr'; sr.textContent = s.text; sec.appendChild(sr);
+  deck.appendChild(sec); els.push(sec);
+});
+
+function load(i){
+  if (i < 0 || i >= N) return;
+  els[i].querySelectorAll('img[data-src]').forEach(im => {
+    im.src = im.dataset.src; im.removeAttribute('data-src');
+    // decode ahead of time so switching slides never flashes an empty frame
+    im._dec = im.decode().then(() => { im._ready = true; }).catch(() => { im._ready = true; });
+  });
+  if (els[i]._audio && els[i]._audio.dataset.src) { els[i]._audio.src = els[i]._audio.dataset.src; delete els[i]._audio.dataset.src; }
+  const v = els[i].querySelector('video[data-src]');
+  if (v) { v.removeAttribute('data-src'); v._loading = loadVideo(v, DATA.slides[i].video); }
+}
+
+// The demo video is stored as byte chunks (each small enough for GitHub's web uploader).
+// Over http(s) the chunks are fetched and joined into one blob; opened from disk it uses the single file.
+async function loadVideo(v, info){
+  if (info.parts && /^https?:/.test(location.protocol)) {
+    try {
+      const bufs = await Promise.all(info.parts.map(p => fetch(p).then(r => { if (!r.ok) throw new Error(p); return r.arrayBuffer(); })));
+      v.src = URL.createObjectURL(new Blob(bufs, {type:'video/mp4'}));
+      return;
+    } catch (e) {}
+  }
+  v.src = info.src;
+}
+
+function stopMedia(i){
+  if (i < 0) return;
+  const s = els[i];
+  if (s._audio) { s._audio.pause(); try{ s._audio.currentTime = 0; }catch(e){} }
+  if (s._unmute) s._unmute.classList.remove('show');
+  const v = s.querySelector('video');
+  if (v) { v.pause(); try{ v.currentTime = 0; }catch(e){} v.controls = false; v.style.opacity = '0'; s.querySelector('.video-hint').classList.remove('hide'); }
+  clearTimeout(s._t);
+}
+
+function playVideo(i){
+  const v = els[i].querySelector('video'); if (!v) return;
+  load(i); audioOk = true;
+  Promise.resolve(v._loading).then(() => v.play()).catch(()=>{ v.controls = true; });
+}
+
+function runTimeline(i, delay){
+  const s = DATA.slides[i], sec = els[i];
+  sec._t = setTimeout(() => {
+    if (s.audio) {
+      const a = sec._audio; a.currentTime = 0;
+      a.play().catch(() => sec._unmute.classList.add('show'));
+    }
+    sec.querySelectorAll('.layer').forEach(l => { void l.offsetWidth; l.classList.add('zoom-in'); });
+  }, delay);
+}
+
+let navToken = 0, shown = -1;
+function go(i, opts = {}){
+  i = Math.max(0, Math.min(N-1, i));
+  if (i === cur && !opts.force) return;
+  [i, i+1, i-1, i+2].forEach(load);
+  stopMedia(cur);
+  cur = i; step = 0;
+  const tok = ++navToken;
+  const imgs = [...els[i].querySelectorAll('img.bg, img.layer')];
+  if (imgs.every(im => im._ready)) show(i, opts);
+  else Promise.race([Promise.all(imgs.map(im => im._dec)), new Promise(r => setTimeout(r, 2000))])
+         .then(() => { if (tok === navToken) show(i, opts); });
+  updateUI();
+}
+function show(i, opts){
+  const prev = shown; const s = DATA.slides[i];
+  els.forEach(e => e.classList.remove('active','leaving','fade-in'));
+  const sec = els[i];
+  const tr = opts.instant ? null : s.transition;
+  if (tr && tr.type === 'fade' && prev >= 0) {
+    els[prev].classList.add('leaving');
+    sec.style.setProperty('--tdur', tr.dur + 'ms');
+    sec.classList.add('active','fade-in');
+    setTimeout(() => { if (shown !== prev) els[prev].classList.remove('leaving'); }, tr.dur);
+  } else {
+    sec.classList.add('active');
+  }
+  shown = i;
+  sec.querySelectorAll('.layer').forEach(l => l.classList.remove('zoom-in','shown'));
+  // when navigating backwards, show the slide in its final state (like PowerPoint)
+  if (opts.back) {
+    sec.querySelectorAll('.layer').forEach(l => l.classList.add('shown'));
+  } else if (s.autoStart) {
+    runTimeline(i, tr && prev >= 0 ? tr.dur : 0);
+  }
+  if (location.hash !== '#' + (i+1)) history.replaceState(null, '', '#' + (i+1));
+}
+
+function next(){
+  const s = DATA.slides[cur];
+  // slide 38: first click starts the video (clickEffect), as in the original deck
+  if (s.video && s.video.clickToPlay && step === 0) {
+    const v = els[cur].querySelector('video');
+    if (v && v.paused && v.currentTime === 0) { step = 1; playVideo(cur); return; }
+  }
+  if (cur < N-1) go(cur + 1);
+}
+function prev(){ if (cur > 0) go(cur - 1, {back:true}); }
+
+// ---- UI ----
+const counter = document.getElementById('counter'), progress = document.getElementById('progress');
+const notesBody = document.getElementById('notesBody'), notesNo = document.getElementById('notesNo');
+function updateUI(){
+  counter.innerHTML = '<b>' + (cur+1) + '</b> / ' + N;
+  progress.style.width = ((cur+1)/N*100) + '%';
+  const n = DATA.slides[cur].notes;
+  notesNo.textContent = '第 ' + (cur+1) + ' 張';
+  notesBody.innerHTML = '';
+  if (n) notesBody.textContent = n; else notesBody.innerHTML = '<span class="empty">（此頁無備忘稿）</span>';
+  gridLinks.forEach((a, k) => a.classList.toggle('cur', k === cur));
+  document.title = (DATA.slides[cur].title ? DATA.slides[cur].title + ' · ' : '') + DATA.title;
+}
+
+const grid = document.getElementById('grid'), overview = document.getElementById('overview');
+const gridLinks = DATA.slides.map((s, i) => {
+  const a = document.createElement('a');
+  a.innerHTML = '<img loading="lazy" alt=""><span></span>';
+  a.querySelector('img').src = s.thumb;
+  a.querySelector('span').textContent = (i+1) + '. ' + (s.title || '');
+  a.addEventListener('click', () => { toggleOverview(false); go(i, {instant:true}); });
+  grid.appendChild(a); return a;
+});
+function toggleOverview(on){
+  on = on ?? !overview.classList.contains('open');
+  overview.classList.toggle('open', on);
+  document.getElementById('bGrid').classList.toggle('on', on);
+  if (on) gridLinks[cur].scrollIntoView({block:'center'});
+}
+function toggleNotes(on){
+  on = on ?? !document.body.classList.contains('notes-open');
+  document.body.classList.toggle('notes-open', on);
+  document.getElementById('bNotes').classList.toggle('on', on);
+}
+function toggleFull(){
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{});
+  else document.exitFullscreen?.();
+}
+const help = document.getElementById('help');
+function toggleHelp(on){ help.classList.toggle('open', on ?? !help.classList.contains('open')); }
+function toggleBlack(){ black = !black; deck.style.visibility = black ? 'hidden' : ''; }
+
+document.getElementById('bPrev').onclick = e => { e.stopPropagation(); prev(); };
+document.getElementById('bNext').onclick = e => { e.stopPropagation(); next(); };
+document.getElementById('bGrid').onclick = e => { e.stopPropagation(); toggleOverview(); };
+document.getElementById('bNotes').onclick = e => { e.stopPropagation(); toggleNotes(); };
+document.getElementById('bFull').onclick = e => { e.stopPropagation(); toggleFull(); };
+document.getElementById('bHelp').onclick = e => { e.stopPropagation(); toggleHelp(); };
+const jump = document.getElementById('jump');
+counter.onclick = e => { e.stopPropagation(); counter.style.display = 'none'; jump.style.display = 'block'; jump.value = cur + 1; jump.select(); jump.focus(); };
+function closeJump(){ jump.style.display = 'none'; counter.style.display = ''; }
+jump.addEventListener('keydown', e => {
+  e.stopPropagation();
+  if (e.key === 'Enter') { const k = parseInt(jump.value, 10); closeJump(); if (k >= 1 && k <= N) go(k-1, {instant:true}); }
+  else if (e.key === 'Escape') closeJump();
+});
+jump.addEventListener('blur', closeJump);
+jump.addEventListener('click', e => e.stopPropagation());
+help.onclick = () => toggleHelp(false);
+
+deck.addEventListener('click', e => { audioOk = true; if (e.target.closest('button,video,.video-hint')) return; next(); });
+
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  if (overview.classList.contains('open') || help.classList.contains('open')) {
+    if (k === 'Escape' || k === 'g' || k === 'G' || k === '?') { toggleOverview(false); toggleHelp(false); e.preventDefault(); }
+    return;
+  }
+  audioOk = true;
+  if (/^[0-9]$/.test(k)) { numBuf += k; clearTimeout(numTimer); numTimer = setTimeout(() => numBuf = '', 1500); return; }
+  if (k === 'Enter' && numBuf) { go(parseInt(numBuf,10)-1, {instant:true}); numBuf = ''; e.preventDefault(); return; }
+  switch (k) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'Enter': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': prev(); break;
+    case 'Home': go(0, {instant:true}); break;
+    case 'End': go(N-1, {instant:true}); break;
+    case 'g': case 'G': toggleOverview(true); break;
+    case 'n': case 'N': toggleNotes(); break;
+    case 'f': case 'F': toggleFull(); break;
+    case 'b': case 'B': case '.': toggleBlack(); break;
+    case '?': toggleHelp(true); break;
+    case 'Escape': toggleNotes(false); break;
+    default: return;
+  }
+  e.preventDefault();
+});
+
+// touch swipe
+let tx = null, ty = null;
+deck.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive:true});
+deck.addEventListener('touchend', e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { e.preventDefault(); dx < 0 ? next() : prev(); }
+});
+
+// auto-hide toolbar
+let idleT;
+function wake(){ document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 2500); }
+['mousemove','touchstart','keydown'].forEach(ev => document.addEventListener(ev, wake, {passive:true}));
+wake();
+
+window.addEventListener('hashchange', () => { const k = parseInt(location.hash.slice(1),10); if (k && k-1 !== cur) go(k-1, {instant:true}); });
+
+// start: deep link to a slide that auto-plays audio needs one user gesture first
+const start = document.getElementById('start');
+const k0 = parseInt(location.hash.slice(1),10);
+const first = (k0 >= 1 && k0 <= N) ? k0-1 : 0;
+if (DATA.slides[first].audio) {
+  start.classList.add('show');
+  start.onclick = () => { start.classList.remove('show'); audioOk = true; go(first, {instant:true, force:true}); };
+  [first, first+1].forEach(load);
+  els[first].classList.add('active'); cur = -1;
+} else {
+  go(first, {instant:true});
+}
+})();
+</script>
+</body>
+</html>
